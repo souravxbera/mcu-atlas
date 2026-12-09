@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 
-const FORM_ACTION = 'https://formsubmit.co/souravxbera@gmail.com'
+const FORM_ACTION = 'https://formsubmit.co/00860df819358f7ee6b2e253cd8a54e2'
 
 function returnUrl() {
   const url = new URL(window.location.href)
