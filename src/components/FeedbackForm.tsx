@@ -1,34 +1,48 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 
-const TO = 'souravxbera@gmail.com'
+const FORM_ACTION = 'https://formsubmit.co/souravxbera@gmail.com'
 
-type Status = 'idle' | 'sent'
+function returnUrl() {
+  const url = new URL(window.location.href)
+  url.searchParams.set('feedback', 'sent')
+  return url.toString()
+}
 
 export function FeedbackForm() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [message, setMessage] = useState('')
-  const [status, setStatus] = useState<Status>('idle')
+  const [sent] = useState(() => new URLSearchParams(window.location.search).get('feedback') === 'sent')
+
+  useEffect(() => {
+    if (!sent) return
+    const url = new URL(window.location.href)
+    if (!url.searchParams.has('feedback')) return
+    url.searchParams.delete('feedback')
+    const next = `${url.pathname}${url.search}${url.hash}`
+    window.history.replaceState(null, '', next || '/')
+  }, [sent])
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
     const honey = new FormData(event.currentTarget).get('_honey')
-    if (typeof honey === 'string' && honey.trim()) return
-
-    const body = [`Name: ${name.trim()}`, `Email: ${email.trim()}`, '', message.trim()].join('\n')
-    const href = `mailto:${TO}?subject=${encodeURIComponent('MCU Atlas feedback')}&body=${encodeURIComponent(body)}`
-    window.location.href = href
-    setStatus('sent')
+    if (typeof honey === 'string' && honey.trim()) {
+      event.preventDefault()
+      return
+    }
+    const next = event.currentTarget.querySelector<HTMLInputElement>('input[name="_next"]')
+    if (next) next.value = returnUrl()
   }
 
   return (
-    <form className="feedback panel" onSubmit={onSubmit}>
+    <form className="feedback panel" action={FORM_ACTION} method="POST" onSubmit={onSubmit}>
       <div className="feedback-copy">
         <h2>Feedback</h2>
-        <p>
-          A missing title, a wrong date, or anything else. Send opens your email app with the note addressed to {TO}.
-        </p>
+        <p>A missing title, a wrong date, or anything else. The note is delivered to the inbox that keeps this chart.</p>
       </div>
+      <input type="hidden" name="_subject" value="MCU Atlas feedback" />
+      <input type="hidden" name="_template" value="table" />
+      <input type="hidden" name="_captcha" value="false" />
+      <input type="hidden" name="_next" value="https://mcuinorder.vercel.app/?feedback=sent" />
       <div className="feedback-grid">
         <label>
           Name
@@ -38,10 +52,7 @@ export function FeedbackForm() {
             required
             maxLength={80}
             value={name}
-            onChange={(event) => {
-              setName(event.target.value)
-              if (status === 'sent') setStatus('idle')
-            }}
+            onChange={(event) => setName(event.target.value)}
           />
         </label>
         <label>
@@ -53,10 +64,7 @@ export function FeedbackForm() {
             required
             maxLength={120}
             value={email}
-            onChange={(event) => {
-              setEmail(event.target.value)
-              if (status === 'sent') setStatus('idle')
-            }}
+            onChange={(event) => setEmail(event.target.value)}
           />
         </label>
       </div>
@@ -69,10 +77,7 @@ export function FeedbackForm() {
           maxLength={1500}
           rows={5}
           value={message}
-          onChange={(event) => {
-            setMessage(event.target.value)
-            if (status === 'sent') setStatus('idle')
-          }}
+          onChange={(event) => setMessage(event.target.value)}
         />
       </label>
       <input className="sr-only" type="text" name="_honey" tabIndex={-1} autoComplete="off" aria-hidden="true" />
@@ -80,9 +85,11 @@ export function FeedbackForm() {
         <button className="solid-button" type="submit">
           Send feedback
         </button>
-        <p className="feedback-status" role="status">
-          {status === 'sent' && 'Your email app has this note ready. Send it there and it will arrive.'}
-        </p>
+        {sent && (
+          <p className="feedback-status" role="status">
+            Sent. Thank you.
+          </p>
+        )}
       </div>
     </form>
   )
