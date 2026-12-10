@@ -11,11 +11,11 @@ const PAD_X = 8
 const PAD_Y = 16
 const CHAR_W = 188
 const CHAR_H = 248
-const COL_GAP = 36
+const COL_GAP = 56
 const COL_W = 248
 const COL_HEAD = 28
 const CARD_H = 112
-const CARD_GAP = 12
+const CARD_GAP = 22
 
 type Props = {
   character: Character
