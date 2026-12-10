@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 
-const OPENING_SRC = '/Marvel%20Opening%20Theme.mp4'
+const OPENING_SRC = '/Marvel%20Opening%20Theme1.mp4'
 const START_SECONDS = 3
 
 export function HeroOpening() {
