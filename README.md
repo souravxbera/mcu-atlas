@@ -20,26 +20,6 @@ One-Shots, Special Presentations, Netflix shows, and Sony-only films are outside
 
 React 19, TypeScript, and Vite. No backend. Posters and portraits are static files in `public/`.
 
-## Run it locally
-
-```bash
-npm install
-npm run dev
-```
-
-Open [http://localhost:5173](http://localhost:5173).
-
-```bash
-npm run build
-npm run preview
-```
-
-`npm run build` typechecks, then writes the site to `dist/`.
-
-## Deploy
-
-Vercel detects Vite. Build command is `npm run build`, output directory is `dist`. `vercel.json` sends every route back to `index.html`.
-
 ## Disclaimer
 
 Marvel, its characters, and its artwork belong to Marvel. This fan chart is not affiliated with or endorsed by Marvel or Disney.
